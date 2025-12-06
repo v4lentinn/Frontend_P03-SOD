@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción Energética UA</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Predicción de Consumo</h1>
+        <div class="card">
+            <p>Sistema distribuido de predicción energética</p>
+            <button id="predictBtn">Realizar Predicción</button>
+        </div>
+
+        <div id="result" class="result-card hidden">
+            <h2>Resultado:</h2>
+            <div class="metric">
+                <span class="label">Consumo Estimado:</span>
+                <span class="value" id="predictionValue">--</span> <span class="unit">kWh</span>
+            </div>
+            <div class="details">
+                <p>Fecha Target: <span id="timestamp">--</span></p>
+                <p class="id">ID Predicción: <span id="predId">--</span></p>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden">
+            ⏳ Consultando a Kunna y Calculando...
+        </div>
+        
+        <div id="error" class="error hidden"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
