@@ -3,35 +3,267 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Predicción Energética UA</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Smart Energy Predictor | UA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success-bg: #d1fae5;
+            --success-text: #065f46;
+            --error-bg: #fee2e2;
+            --error-text: #991b1b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #111827;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Botón Principal */
+        .btn-predict {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-predict:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-predict:active {
+            transform: scale(0.98);
+        }
+
+        .btn-predict:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Tarjeta de Resultado */
+        .result-box {
+            margin-top: 24px;
+            background-color: var(--success-bg);
+            border: 1px solid #a7f3d0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-box.hidden {
+            display: none;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--success-text);
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #064e3b;
+            margin: 4px 0;
+        }
+
+        .metric-unit {
+            font-size: 16px;
+            font-weight: 400;
+            opacity: 0.7;
+        }
+
+        .meta-info {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            font-size: 12px;
+            color: var(--success-text);
+            opacity: 0.8;
+            font-family: monospace;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        .btn-predict.loading .loader {
+            display: block;
+        }
+        
+        /* Error Box */
+        .error-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: left;
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        .error-box.hidden { display: none; }
+
+        /* Animaciones */
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+    </style>
 </head>
 <body>
+
     <div class="container">
-        <h1>🔮 Predicción de Consumo</h1>
         <div class="card">
-            <p>Sistema distribuido de predicción energética</p>
-            <button id="predictBtn">Realizar Predicción</button>
-        </div>
+            <div style="font-size: 40px; margin-bottom: 10px;">⚡</div>
+            
+            <h1>Smart Predictor</h1>
+            <p class="subtitle">Orquestación de Microservicios con IA</p>
 
-        <div id="result" class="result-card hidden">
-            <h2>Resultado:</h2>
-            <div class="metric">
-                <span class="label">Consumo Estimado:</span>
-                <span class="value" id="predictionValue">--</span> <span class="unit">kWh</span>
-            </div>
-            <div class="details">
-                <p>Fecha Target: <span id="timestamp">--</span></p>
-                <p class="id">ID Predicción: <span id="predId">--</span></p>
-            </div>
-        </div>
+            <button id="predictBtn" class="btn-predict">
+                <span class="loader"></span>
+                <span id="btnText">Calcular Predicción</span>
+            </button>
 
-        <div id="loading" class="hidden">
-            ⏳ Consultando a Kunna y Calculando...
+            <div id="errorBox" class="error-box hidden"></div>
+
+            <div id="resultBox" class="result-box hidden">
+                <div class="metric-label">Consumo Estimado</div>
+                <div class="metric-value">
+                    <span id="predValue">--</span> 
+                    <span class="metric-unit">kWh</span>
+                </div>
+                
+                <div class="meta-info">
+                    <div>📅 <span id="timestamp">--</span></div>
+                    <div style="margin-top: 4px;">🆔 <span id="predId">--</span></div>
+                </div>
+            </div>
         </div>
-        
-        <div id="error" class="error hidden"></div>
     </div>
-    <script src="script.js"></script>
+
+    <script>
+        const btn = document.getElementById('predictBtn');
+        const btnText = document.getElementById('btnText');
+        const resultBox = document.getElementById('resultBox');
+        const errorBox = document.getElementById('errorBox');
+        
+        // Elementos de datos
+        const predValueEl = document.getElementById('predValue');
+        const timestampEl = document.getElementById('timestamp');
+        const predIdEl = document.getElementById('predId');
+
+        btn.addEventListener('click', async () => {
+            // 1. Estado de Carga
+            setLoading(true);
+            resetUI();
+
+            try {
+                // 2. Llamada al Orquestador (Puerto 8080 del host)
+                const response = await fetch('http://localhost:8080/run', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({}) // Body vacío según contrato
+                });
+
+                if (!response.ok) throw new Error(`Error del Servidor: ${response.status}`);
+
+                const data = await response.json();
+
+                // 3. Mostrar Datos
+                predValueEl.textContent = data.prediction.toFixed(3); // 3 decimales queda más científico
+                timestampEl.textContent = new Date(data.timestamp).toLocaleString();
+                predIdEl.textContent = data.predictionId;
+
+                resultBox.classList.remove('hidden');
+
+            } catch (err) {
+                // 4. Manejo de Errores
+                console.error(err);
+                errorBox.textContent = `❌ Fallo en el sistema: ${err.message}. Revisa que Docker esté corriendo.`;
+                errorBox.classList.remove('hidden');
+            } finally {
+                // 5. Restaurar botón
+                setLoading(false);
+            }
+        });
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                btn.classList.add('loading');
+                btn.disabled = true;
+                btnText.textContent = "Procesando...";
+            } else {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                btnText.textContent = "Calcular Predicción";
+            }
+        }
+
+        function resetUI() {
+            resultBox.classList.add('hidden');
+            errorBox.classList.add('hidden');
+        }
+    </script>
 </body>
 </html>
